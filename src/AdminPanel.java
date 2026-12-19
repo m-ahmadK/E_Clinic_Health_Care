@@ -6,7 +6,6 @@ import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -29,9 +28,6 @@ public class AdminPanel extends JFrame {
     private JLabel lblPatCount;
     private JLabel lblAppCount;
 
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     private final Color PRIMARY_COLOR = new Color(41, 128, 185); 
     private final Color BG_COLOR = new Color(245, 247, 250);     
@@ -206,7 +202,7 @@ public class AdminPanel extends JFrame {
     private void loadDashboardStats() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             PreparedStatement st1 = con.prepareStatement("SELECT COUNT(*) FROM doc_signup");
             ResultSet rs1 = st1.executeQuery();

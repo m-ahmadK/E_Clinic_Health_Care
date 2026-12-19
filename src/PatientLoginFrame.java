@@ -8,7 +8,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -234,9 +233,7 @@ public class PatientLoginFrame extends JFrame {
 
                 try {
                     Class.forName("com.mysql.cj.jdbc.Driver");
-                    Connection con = DriverManager.getConnection(
-                        "jdbc:mysql://localhost:3306/hms_db", "hms_user", "hms_pass"
-                    );
+                    Connection con = ClinicDatabase.open();
 
                     String query;
                     PreparedStatement pst;
@@ -256,7 +253,7 @@ public class PatientLoginFrame extends JFrame {
                             String status = resultSet.getString("status");
 
                             // We verify if the Database values EXACTLY match the Input values
-                            if(dbEmail.equals(email) && dbPass.equals(password)) {
+                            if(dbEmail.equals(email) && Passwords.verify(password, dbPass)) {
                                 if ("APPROVED".equalsIgnoreCase(status)) {
                                     JOptionPane.showMessageDialog(null, "Login successful!");
                                     int ID = resultSet.getInt("ID");
@@ -291,7 +288,7 @@ public class PatientLoginFrame extends JFrame {
                             String dbPass = resultSet.getString("password");
 
                             // We verify if the Database values EXACTLY match the Input values
-                            if(dbEmail.equals(email) && dbPass.equals(password)) {
+                            if(dbEmail.equals(email) && Passwords.verify(password, dbPass)) {
                                 JOptionPane.showMessageDialog(null, "Login successful!");
                                 PatProfile p = new PatProfile(email);
                                 p.setVisible(true);

@@ -7,7 +7,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -34,9 +33,6 @@ public class EditProfile extends JFrame {
     private File selectedFile;
 
     private String userEmail;
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     public EditProfile(String email) {
         this.userEmail = email;
@@ -142,7 +138,7 @@ public class EditProfile extends JFrame {
     private void loadCurrentData() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             PreparedStatement pst = con.prepareStatement("SELECT * FROM pat_signup WHERE email = ?");
             pst.setString(1, userEmail);
             ResultSet rs = pst.executeQuery();
@@ -167,7 +163,7 @@ public class EditProfile extends JFrame {
     private void saveProfile() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             // Query depends on whether an image was uploaded
             String sql;

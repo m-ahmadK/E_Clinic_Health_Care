@@ -8,7 +8,6 @@ import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
@@ -37,9 +36,6 @@ public class ConditionChecker extends JFrame {
     private List<JToggleButton> symptomButtons;
 
     // Database Credentials
-    private static final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private static final String DB_USER = "hms_user";
-    private static final String DB_PASS = "hms_pass";
 
     private final Color PRIMARY_COLOR = new Color(41, 128, 185);
     private final Color ACCENT_COLOR = new Color(52, 152, 219);
@@ -175,7 +171,7 @@ public class ConditionChecker extends JFrame {
     private void loadSymptomsFromDB() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             // Order by category so we can group them
             String q = "SELECT name, category FROM Symptoms ORDER BY category, name";
@@ -268,7 +264,7 @@ public class ConditionChecker extends JFrame {
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             StringBuilder query = new StringBuilder(
                 "SELECT c.name, c.advice, COUNT(s.symptom_id) as match_count, " +

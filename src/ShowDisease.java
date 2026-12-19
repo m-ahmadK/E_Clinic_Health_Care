@@ -9,7 +9,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
@@ -32,9 +31,6 @@ public class ShowDisease extends JFrame {
     
     private int xx, xy;
 
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
     
     private final Color PRIMARY_COLOR = new Color(41, 128, 185); 
     private final Color BG_COLOR = new Color(245, 247, 250);      
@@ -146,7 +142,7 @@ public class ShowDisease extends JFrame {
     private void loadConditionsFromAdminDB() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             Statement s = con.createStatement();
             
             // CORRECTED QUERY: Now reading from the Admin's 'Conditions' table

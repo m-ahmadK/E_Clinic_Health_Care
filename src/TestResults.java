@@ -7,7 +7,6 @@ import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -27,9 +26,6 @@ public class TestResults extends JFrame {
     private DefaultTableModel model;
     private String patEmail;
     
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
     private final Color PRIMARY_COLOR = new Color(41, 128, 185);
 
     public TestResults(String email, int dummy) {
@@ -107,7 +103,7 @@ public class TestResults extends JFrame {
     private void loadData() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             // Updated Query: Fetch Checked OR Cancelled, include Date and Rejection Reason
             String query = "SELECT a_date, a_time, status, symptoms, prescription, doctor_advice, rejection_reason " +

@@ -5,7 +5,6 @@ import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -27,9 +26,6 @@ public class AdminAppointments extends JFrame {
     private JTable table;
     private DefaultTableModel model;
 
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
     private final Color PRIMARY_COLOR = new Color(41, 128, 185);
 
     public AdminAppointments() {
@@ -145,7 +141,7 @@ public class AdminAppointments extends JFrame {
     private void loadAppointments() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             // Join tables to get actual names instead of just IDs
             String query = "SELECT ar.ID, ds.Name AS DocName, ps.name AS PatName, ar.a_time, ar.status " +
@@ -195,7 +191,7 @@ public class AdminAppointments extends JFrame {
 
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 
                 String sql = "INSERT INTO appointment_record (D_ID, p_email, a_time, status) VALUES (?, ?, ?, 'Scheduled')";
                 PreparedStatement pst = con.prepareStatement(sql);
@@ -228,7 +224,7 @@ public class AdminAppointments extends JFrame {
         if(confirm == JOptionPane.YES_OPTION) {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 PreparedStatement pst = con.prepareStatement("DELETE FROM appointment_record WHERE ID = ?");
                 pst.setInt(1, id);
                 pst.executeUpdate();

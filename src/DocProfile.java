@@ -5,7 +5,6 @@ import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -27,9 +26,6 @@ public class DocProfile extends JFrame {
     private JLabel lblTreatedCount;
 
     // Database
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     // Colors
     private final Color PRIMARY_COLOR = new Color(41, 128, 185); 
@@ -221,7 +217,7 @@ public class DocProfile extends JFrame {
     private void loadDoctorName(int docID) {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             PreparedStatement pst = con.prepareStatement("SELECT Name FROM doc_signup WHERE ID = ?");
             pst.setInt(1, docID);
             ResultSet rs = pst.executeQuery();
@@ -237,7 +233,7 @@ public class DocProfile extends JFrame {
     private void loadStats(int docID) {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             // Pending
             String q1 = "SELECT COUNT(*) FROM appointment_record WHERE status = 'Booked' AND D_ID = ?";

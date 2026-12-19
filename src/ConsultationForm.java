@@ -5,7 +5,6 @@ import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -36,9 +35,6 @@ public class ConsultationForm extends JFrame {
     private String appTime;
 
     // Database
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     // Colors
     private final Color PRIMARY_COLOR = new Color(41, 128, 185); // Medical Blue
@@ -175,7 +171,7 @@ public class ConsultationForm extends JFrame {
     private void loadPatientData() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             String query = "SELECT phone, symptoms, disease_description FROM appointment_record WHERE p_email=? AND a_time=?";
             PreparedStatement pst = con.prepareStatement(query);
@@ -209,7 +205,7 @@ public class ConsultationForm extends JFrame {
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
 
             String updateQ = "UPDATE appointment_record SET prescription=?, doctor_advice=?, status='Checked' WHERE p_email=? AND a_time=?";
             PreparedStatement pst = con.prepareStatement(updateQ);

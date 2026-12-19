@@ -5,7 +5,6 @@ import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -28,9 +27,6 @@ public class ManagePatients extends JFrame {
     private JTable table;
     private DefaultTableModel model;
 
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
     private final Color PRIMARY_COLOR = new Color(41, 128, 185);
 
     public ManagePatients() {
@@ -147,7 +143,7 @@ public class ManagePatients extends JFrame {
     private void loadPatients() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             PreparedStatement pst = con.prepareStatement("SELECT * FROM pat_signup");
             ResultSet rs = pst.executeQuery();
             model.setRowCount(0);
@@ -204,13 +200,13 @@ public class ManagePatients extends JFrame {
 
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 
                 String sql = "INSERT INTO pat_signup (name, email, password, age, gender, address) VALUES (?, ?, ?, ?, ?, ?)";
                 PreparedStatement pst = con.prepareStatement(sql);
                 pst.setString(1, name);
                 pst.setString(2, email);
-                pst.setString(3, pass);
+                pst.setString(3, Passwords.hash(pass));
                 pst.setInt(4, Integer.parseInt(txtAge.getText())); // Ensure age is a number
                 pst.setString(5, txtGender.getText());
                 pst.setString(6, txtAddr.getText());
@@ -242,7 +238,7 @@ public class ManagePatients extends JFrame {
         if(confirm == JOptionPane.YES_OPTION) {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 PreparedStatement pst = con.prepareStatement("DELETE FROM pat_signup WHERE email = ?");
                 pst.setString(1, email);
                 pst.executeUpdate();

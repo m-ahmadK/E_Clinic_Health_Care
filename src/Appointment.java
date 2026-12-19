@@ -4,7 +4,6 @@ import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
@@ -36,9 +35,6 @@ public class Appointment extends JFrame {
     private String patEmail;
 
     // Database
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     public Appointment(int docID, String patEmail) {
         this.docID = docID;
@@ -181,7 +177,7 @@ public class Appointment extends JFrame {
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             String sql = "SELECT a_time FROM appointment_record WHERE D_ID = ? AND a_date = ? AND status != 'Cancelled'";
             PreparedStatement pst = con.prepareStatement(sql);
@@ -284,7 +280,7 @@ public class Appointment extends JFrame {
         // 4. Database Insertion
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             String query = "INSERT INTO appointment_record (p_email, D_ID, a_date, a_time, phone, symptoms, disease_description, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'Booked')";
             PreparedStatement pst = con.prepareStatement(query);

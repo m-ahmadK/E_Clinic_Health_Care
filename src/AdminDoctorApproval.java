@@ -4,7 +4,6 @@ import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -25,9 +24,6 @@ public class AdminDoctorApproval extends JFrame {
     private JTable table;
     private DefaultTableModel model;
 
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
     private final Color PRIMARY_COLOR = new Color(41, 128, 185);
 
     public AdminDoctorApproval() {
@@ -145,7 +141,7 @@ public class AdminDoctorApproval extends JFrame {
     private void loadPendingDoctors() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             // ONLY SELECT PENDING DOCTORS
             PreparedStatement pst = con.prepareStatement("SELECT * FROM doc_signup WHERE status = 'PENDING'");
             ResultSet rs = pst.executeQuery();
@@ -176,7 +172,7 @@ public class AdminDoctorApproval extends JFrame {
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             // UPDATE STATUS TO APPROVED
             PreparedStatement pst = con.prepareStatement("UPDATE doc_signup SET status = 'APPROVED' WHERE ID = ?");
             pst.setInt(1, id);
@@ -202,7 +198,7 @@ public class AdminDoctorApproval extends JFrame {
         if(confirm == JOptionPane.YES_OPTION) {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 // DELETE THE RECORD
                 PreparedStatement pst = con.prepareStatement("DELETE FROM doc_signup WHERE ID = ?");
                 pst.setInt(1, id);

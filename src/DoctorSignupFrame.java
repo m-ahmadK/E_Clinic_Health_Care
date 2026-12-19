@@ -8,7 +8,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -282,7 +281,7 @@ public class DoctorSignupFrame extends JFrame {
 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection("jdbc:mysql://localhost:3306/hms_db", "hms_user", "hms_pass");
+            Connection con = ClinicDatabase.open();
 
             // Check duplicate Email or License
             String checkQuery = "SELECT * FROM doc_signup WHERE Email=? OR license_no=?";
@@ -300,7 +299,7 @@ public class DoctorSignupFrame extends JFrame {
                 pst.setString(1, name);
                 pst.setString(2, spec);
                 pst.setString(3, email);
-                pst.setString(4, password);
+                pst.setString(4, Passwords.hash(password));
                 pst.setString(5, cnic);
                 pst.setString(6, license);
                 pst.setString(7, "PENDING"); 

@@ -8,7 +8,6 @@ import javax.swing.JButton;
 import java.awt.Font;
 import java.awt.event.ActionListener;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.awt.event.ActionEvent;
 import java.awt.Color;
@@ -22,9 +21,6 @@ public class DealingRecord extends JFrame {
     private JTextArea extraDetailArea;
 
     // Database Credentials
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     public static void main(String[] args) {
         EventQueue.invokeLater(new Runnable() {
@@ -93,7 +89,7 @@ public class DealingRecord extends JFrame {
                     Class.forName("com.mysql.cj.jdbc.Driver");
                     
                     // --- 1. INSERT MEDICAL RECORD ---
-                    Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                    Connection con = ClinicDatabase.open();
 
                     // Note: 'id' is Auto Increment, so we don't insert it.
                     // Columns: D_ID, pat_email, dis_name, symptoms, medicine, extras
@@ -116,7 +112,7 @@ public class DealingRecord extends JFrame {
                         JOptionPane.showMessageDialog(null, "Record added successfully");
                         
                         // --- 2. UPDATE APPOINTMENT STATUS ---
-                        Connection con2 = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                        Connection con2 = ClinicDatabase.open();
                         
                         // Mark appointment as 'Dealt'
                         String updateQuery = "UPDATE appointment_record SET status = ? WHERE p_email = ? AND D_ID = ?";

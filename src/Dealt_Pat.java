@@ -7,7 +7,6 @@ import java.awt.Font;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -34,9 +33,6 @@ public class Dealt_Pat extends JFrame {
     private JTextArea txtDetails;
 
     // Database
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     // Colors
     private final Color PRIMARY_COLOR = new Color(41, 128, 185); // Medical Blue
@@ -183,7 +179,7 @@ public class Dealt_Pat extends JFrame {
         model.setRowCount(0); 
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             // Fetch appointments where status is NOT 'Booked' (meaning Checked/Done)
             String query = "SELECT p_email, a_time FROM appointment_record WHERE D_ID = ? AND status <> 'Booked'";
             PreparedStatement pst = con.prepareStatement(query);
@@ -205,7 +201,7 @@ public class Dealt_Pat extends JFrame {
     private void loadFullDetails(int docID, String email, String time) {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             String query = "SELECT * FROM appointment_record WHERE D_ID=? AND p_email=? AND a_time=?";
             PreparedStatement pst = con.prepareStatement(query);

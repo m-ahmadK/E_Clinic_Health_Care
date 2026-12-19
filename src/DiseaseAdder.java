@@ -5,9 +5,6 @@ import javax.swing.*;
 public class DiseaseAdder extends JFrame {
     
     // Database
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     public DiseaseAdder(int docID) {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -55,7 +52,7 @@ public class DiseaseAdder extends JFrame {
         btnSave.addActionListener(e -> {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 String q = "INSERT INTO disease_record (dis_name, cure, D_ID) VALUES (?, ?, ?)";
                 PreparedStatement pst = con.prepareStatement(q);
                 pst.setString(1, tName.getText());

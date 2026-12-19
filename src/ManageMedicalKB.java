@@ -5,7 +5,6 @@ import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -28,9 +27,6 @@ public class ManageMedicalKB extends JFrame {
     private JTable table;
     private DefaultTableModel model;
 
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
     private final Color PRIMARY_COLOR = new Color(41, 128, 185);
 
     public ManageMedicalKB() {
@@ -150,7 +146,7 @@ public class ManageMedicalKB extends JFrame {
     private void loadConditions() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             PreparedStatement pst = con.prepareStatement("SELECT * FROM Conditions");
             ResultSet rs = pst.executeQuery();
             model.setRowCount(0);
@@ -192,7 +188,7 @@ public class ManageMedicalKB extends JFrame {
 
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 String sql = "INSERT INTO Conditions (name, advice) VALUES (?, ?)";
                 PreparedStatement pst = con.prepareStatement(sql);
                 pst.setString(1, name);
@@ -224,7 +220,7 @@ public class ManageMedicalKB extends JFrame {
         if(confirm == JOptionPane.YES_OPTION) {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 PreparedStatement pst = con.prepareStatement("DELETE FROM Conditions WHERE condition_id = ?");
                 pst.setInt(1, id);
                 pst.executeUpdate();

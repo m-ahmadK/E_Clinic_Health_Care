@@ -8,7 +8,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URL;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -40,9 +39,6 @@ public class PatProfile extends JFrame {
     private JLabel lblAvatar; // Made this global so we can update it
     
     // Database Credentials
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     // Colors
     private final Color PRIMARY_COLOR = new Color(41, 128, 185); 
@@ -285,7 +281,7 @@ public class PatProfile extends JFrame {
     private void loadProfileData(String mail) {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             PreparedStatement pst = con.prepareStatement("SELECT * FROM pat_signup WHERE email = ?");
             pst.setString(1, mail);
             ResultSet rs = pst.executeQuery();
@@ -312,7 +308,7 @@ public class PatProfile extends JFrame {
     private void loadAppointments(String mail, DefaultTableModel model) {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             PreparedStatement pst = con.prepareStatement("SELECT * FROM appointment_record WHERE p_email = ?");
             pst.setString(1, mail);
             ResultSet rs = pst.executeQuery();

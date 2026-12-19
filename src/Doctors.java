@@ -13,7 +13,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URL;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
@@ -34,9 +33,6 @@ public class Doctors extends JFrame {
     private JPanel mainContainer;
 
     // Database Credentials
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
     
     // Colors
     private final Color PRIMARY_COLOR = new Color(41, 128, 185);
@@ -112,7 +108,7 @@ public class Doctors extends JFrame {
     private void loadDoctors(String pat_mail) {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             Statement s = con.createStatement();
             
             // IMPORTANT: Only show APPROVED doctors

@@ -5,7 +5,6 @@ import java.awt.GridLayout;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -28,9 +27,6 @@ public class ManageDoctors extends JFrame {
     private JTable table;
     private DefaultTableModel model;
 
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
     private final Color PRIMARY_COLOR = new Color(41, 128, 185);
 
     public ManageDoctors() {
@@ -143,7 +139,7 @@ public class ManageDoctors extends JFrame {
     private void loadDoctors() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             PreparedStatement pst = con.prepareStatement("SELECT * FROM doc_signup");
             ResultSet rs = pst.executeQuery();
             model.setRowCount(0);
@@ -197,13 +193,13 @@ public class ManageDoctors extends JFrame {
 
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 
                 String sql = "INSERT INTO doc_signup (Name, Email, Password, Specialization, license_no) VALUES (?, ?, ?, ?, ?)";
                 PreparedStatement pst = con.prepareStatement(sql);
                 pst.setString(1, name);
                 pst.setString(2, email);
-                pst.setString(3, pass);
+                pst.setString(3, Passwords.hash(pass));
                 pst.setString(4, txtSpec.getText());
                 pst.setString(5, txtLic.getText());
                 
@@ -233,7 +229,7 @@ public class ManageDoctors extends JFrame {
         if(confirm == JOptionPane.YES_OPTION) {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 PreparedStatement pst = con.prepareStatement("DELETE FROM doc_signup WHERE ID = ?");
                 pst.setInt(1, id);
                 pst.executeUpdate();

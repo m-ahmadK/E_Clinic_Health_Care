@@ -8,7 +8,6 @@ import javax.swing.JButton;
 import java.awt.Font;
 import java.awt.event.ActionListener;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -24,9 +23,6 @@ public class ShowRecord extends JFrame {
     private JTextArea extraDetailArea;
 
     // Database Credentials
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
 
     public static void main(String[] args) {
         EventQueue.invokeLater(new Runnable() {
@@ -96,7 +92,7 @@ public class ShowRecord extends JFrame {
         // --- LOAD DATA ---
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
 
             String Query = "SELECT * FROM med_record WHERE D_ID = ? AND pat_email = ?";
             PreparedStatement ps = con.prepareStatement(Query);
@@ -136,7 +132,7 @@ public class ShowRecord extends JFrame {
                 if (confirm == JOptionPane.YES_OPTION) {
                     try {
                         Class.forName("com.mysql.cj.jdbc.Driver");
-                        Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                        Connection con = ClinicDatabase.open();
 
                         String query = "DELETE FROM med_record WHERE D_ID = ? AND pat_email = ?";
                         PreparedStatement ps = con.prepareStatement(query);
@@ -198,7 +194,7 @@ public class ShowRecord extends JFrame {
                     public void actionPerformed(ActionEvent e) {
                         try {
                             Class.forName("com.mysql.cj.jdbc.Driver");
-                            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                            Connection con = ClinicDatabase.open();
 
                             String updateQuery = "UPDATE med_record SET dis_name = ?, symptoms = ?, medicine = ?, extras = ? WHERE D_ID = ? AND pat_email = ?";
                             PreparedStatement updateStmt = con.prepareStatement(updateQuery);

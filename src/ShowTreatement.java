@@ -3,7 +3,6 @@ import java.awt.Cursor;
 import java.awt.EventQueue;
 import java.awt.Font;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -35,9 +34,6 @@ public class ShowTreatement extends JFrame {
     private String userRole; // "Doctor" or Patient Email
     private int disID;
 
-    private final String DB_URL = "jdbc:mysql://localhost:3306/hms_db";
-    private final String DB_USER = "hms_user";
-    private final String DB_PASS = "hms_pass";
     
     private final Color PRIMARY_COLOR = new Color(41, 128, 185);
     private final Color BG_COLOR = new Color(245, 247, 250);
@@ -188,7 +184,7 @@ public class ShowTreatement extends JFrame {
     private void loadData() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             
             String query = "SELECT doc_signup.Name, disease_record.* FROM disease_record "
                          + "JOIN doc_signup ON doc_signup.ID = disease_record.D_ID WHERE disease_record.ID = ?";
@@ -228,7 +224,7 @@ public class ShowTreatement extends JFrame {
     private void saveChanges() {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+            Connection con = ClinicDatabase.open();
             String query = "UPDATE disease_record SET dis_name=?, cure=?, medicine=?, prevention=? WHERE ID=?";
             PreparedStatement ps = con.prepareStatement(query);
             ps.setString(1, txtName.getText());
@@ -260,7 +256,7 @@ public class ShowTreatement extends JFrame {
         if(opt == JOptionPane.YES_OPTION) {
             try {
                 Class.forName("com.mysql.cj.jdbc.Driver");
-                Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+                Connection con = ClinicDatabase.open();
                 String query = "DELETE FROM disease_record WHERE ID=?";
                 PreparedStatement ps = con.prepareStatement(query);
                 ps.setInt(1, disID);
